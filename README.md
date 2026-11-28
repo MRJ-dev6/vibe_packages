@@ -8,16 +8,6 @@ Small, focused Dart packages extracted from the VIBE music player. Each package 
 | [vibe_ipc](packages/vibe_ipc) | 0.1.0 | Single-instance local IPC over a Unix domain socket, with validated actions, retry-safe ids and start-if-closed. |
 | [vibe_limiter](packages/vibe_limiter) | 0.1.0 | Weighted LRU cache, bounded priority job queue, and an adaptive background-worker governor with pluggable rules. |
 
-## Work on a package
-
-```bash
-cd packages/<name>
-dart pub get
-dart analyze
-dart test
-dart pub publish --dry-run
-```
-
 ## License
 
 MIT. See [LICENSE](LICENSE).
