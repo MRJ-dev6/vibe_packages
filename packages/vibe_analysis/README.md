@@ -15,7 +15,7 @@ Extracted from the VIBE music player, where it has been used on real libraries.
 
 ```yaml
 dependencies:
-  vibe_analysis: ^0.1.0
+  vibe_analysis: ^0.1.1
 ```
 
 or `dart pub add vibe_analysis`.
@@ -38,6 +38,10 @@ Compare two tracks:
 ```dart
 final sim = featureSimilarity(a.features, b.features); // 0..1
 ```
+
+## Features for a stored result
+
+`featuresOnly(samples, stored)` computes only the timbre, rhythm and mood features and uses the tempo, key and energy you already have. Use it to add features to results saved by an earlier version without changing them. `featuresOnlyInIsolate` runs it on a background isolate.
 
 ## Decode files
 

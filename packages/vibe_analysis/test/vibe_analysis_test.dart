@@ -34,6 +34,26 @@ Float32List chord(List<int> midi, int sr, double secs, {double amp = .2}) {
 }
 
 void main() {
+  group('featuresOnly', () {
+    test('same features as a full analysis; stored values are not recomputed',
+        () {
+      final x = clicks(120, 8000, 40);
+      final full = analyzeTrack(x);
+      final f = featuresOnly(x, full.analysis);
+      expect(f.toJson(), full.features.toJson());
+      // a stored tempo that differs from the real one is used as given
+      const stored = TrackAnalysis(60, 0.5, 'C', 'major', 0.9, 0.9);
+      expect(featuresOnly(x, stored).regularity, closeTo(0.9, 1e-9));
+    });
+    test('isolate version and other sample rates work', () async {
+      final x = clicks(120, 8000, 20);
+      final a = analyzeTrack(x).analysis;
+      final f = await featuresOnlyInIsolate(x, a, sampleRate: 8000);
+      expect(f.toJson(), featuresOnly(x, a).toJson());
+      expect(() => featuresOnly(x, a, sampleRate: 0), throwsArgumentError);
+    });
+  });
+
   group('tempo', () {
     for (final bpm in [90.0, 120.0, 140.0]) {
       test('click track at $bpm BPM', () {

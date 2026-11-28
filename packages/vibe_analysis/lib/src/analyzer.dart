@@ -88,3 +88,20 @@ TrackAnalysis analyzeTempoKeyEnergy(Float32List samples,
     {int sampleRate = analysisSampleRate}) {
   return core.analyzeSamples(resampleForAnalysis(samples, sampleRate));
 }
+
+/// Timbre, rhythm and mood features only, for a track whose [stored] tempo,
+/// key and energy are already known (for example from a cache written before
+/// features existed). The stored values are used as they are, so they never
+/// change. Throws [ArgumentError] when [sampleRate] is not positive.
+TrackFeatures featuresOnly(Float32List samples, TrackAnalysis stored,
+    {int sampleRate = analysisSampleRate}) {
+  return core.featuresOnly(resampleForAnalysis(samples, sampleRate), stored);
+}
+
+/// Like [featuresOnly] but runs on a background isolate.
+Future<TrackFeatures> featuresOnlyInIsolate(
+    Float32List samples, TrackAnalysis stored,
+    {int sampleRate = analysisSampleRate}) {
+  return Isolate.run(
+      () => featuresOnly(samples, stored, sampleRate: sampleRate));
+}

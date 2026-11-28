@@ -63,6 +63,16 @@ void main() {
           '/run/user/1/app/ipc.sock');
       expect(
           defaultSocketPath('app', {'USER': 'bob'}), '/tmp/app-bob/ipc.sock');
+      expect(
+          defaultSocketPath(
+              'app', {'XDG_RUNTIME_DIR': '/run/user/1'}, 'q.sock'),
+          '/run/user/1/app/q.sock');
+      expect(defaultSocketPath('app', {'USER': 'bob'}, 'q.sock'),
+          '/tmp/app-bob/q.sock');
+      expect(
+          defaultSocketPath('app', {'X_SOCK': '/x/s', 'APP_IPC_SOCK': '/no'},
+              'q.sock', 'X_SOCK'),
+          '/x/s');
     });
   });
 

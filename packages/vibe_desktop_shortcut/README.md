@@ -15,7 +15,7 @@ Extracted from the Quick Access shortcut of the VIBE music player.
 
 ```yaml
 dependencies:
-  vibe_desktop_shortcut: ^0.1.0
+  vibe_desktop_shortcut: ^0.1.1
 ```
 
 or `dart pub add vibe_desktop_shortcut`. It has no dependencies.
@@ -49,6 +49,8 @@ switch (result.status) {
 ```
 
 `KeyCombo.parse` needs at least one modifier and one key (a letter, a digit, F1 to F12 or Space). `Super`, `Win` and `Control` work as aliases. It returns null for anything else.
+
+Optional on `ShortcutSpec`: `icon` (adds an `Icon=` line to the KDE launcher file), `displayNames` (a different label per desktop, for example `{Desktop.gnome: 'MyApp Quick'}`) and `quoteExecutable: true` (always double-quote the program path, even a plain one).
 
 The `id` names the files and settings that are written, so the same `id` always updates the same shortcut.
 

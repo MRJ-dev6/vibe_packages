@@ -1,6 +1,6 @@
 name: vibe_large_file_downloader
 description: Downloads large files to disk in chunks, with resume, progress, cancel and size and checksum verification before the file is put in place.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/MRJ-dev6/vibe_packages/tree/main/packages/vibe_large_file_downloader
 issue_tracker: https://github.com/MRJ-dev6/vibe_packages/issues
 topics:

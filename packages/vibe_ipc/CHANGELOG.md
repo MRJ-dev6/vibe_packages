@@ -1,3 +1,7 @@
+## 0.1.1
+
+- `defaultSocketPath` takes an optional socket file name and an optional environment variable name, so an app can keep the path and variable it already uses.
+
 ## 0.1.0
 
 - First release. Extracted from the VIBE music player's Quick Access link.

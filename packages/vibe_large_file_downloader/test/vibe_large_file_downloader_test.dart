@@ -215,4 +215,31 @@ void main() {
           .having((e) => e.code, 'code', FetchErrorCode.network)),
     );
   });
+
+  group('probe', () {
+    test('returns the status, the size and the headers', () async {
+      final r = await Downloader().probe(url);
+      expect(r.ok, true);
+      expect(r.bytes, data.length);
+      expect(r.headers['content-length'], '${data.length}');
+    });
+    test('sizeHeaders picks the first header that is present', () async {
+      final h = await HttpServer.bind('127.0.0.1', 0);
+      addTearDown(() => h.close(force: true));
+      h.listen((q) async {
+        q.response.headers.set('x-linked-size', '777');
+        q.response.headers.set('x-linked-etag', '"abc"');
+        q.response.headers.contentLength = 5;
+        await q.response.close();
+      });
+      final u = 'http://127.0.0.1:${h.port}/x';
+      final plain = await Downloader().probe(u);
+      expect(plain.bytes, 5);
+      final linked =
+          await Downloader(sizeHeaders: ['x-linked-size', 'content-length'])
+              .probe(u);
+      expect(linked.bytes, 777);
+      expect(linked.headers['x-linked-etag'], '"abc"');
+    });
+  });
 }

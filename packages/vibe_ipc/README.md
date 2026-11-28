@@ -15,7 +15,7 @@ Use it when a second process (a small launcher window, a CLI, a hotkey command, 
 
 ```yaml
 dependencies:
-  vibe_ipc: ^0.1.0
+  vibe_ipc: ^0.1.1
 ```
 
 or `dart pub add vibe_ipc`.
@@ -76,7 +76,7 @@ Result codes: the server's own code, or `start_failed`, `start_timeout`, `ipc_ti
 
 ## Notes
 
-- The socket path is `$XDG_RUNTIME_DIR/<app>/ipc.sock`, falling back to `/tmp/<app>-<user>/ipc.sock`. Set `<APP>_IPC_SOCK` to override it.
+- The socket path is `$XDG_RUNTIME_DIR/<app>/ipc.sock`, falling back to `/tmp/<app>-<user>/ipc.sock`. Set `<APP>_IPC_SOCK` to override it. To keep another file name or variable, pass them: `defaultSocketPath('myapp', null, 'quick.sock', 'MYAPP_QUICK_SOCK')`.
 - One request and one answer per connection. Messages are one JSON object per line, up to 200 KB.
 - The owner-only folder mode is set with the `chmod` program. If it is missing, the socket is still created and you should check the folder permissions yourself.
 - This protects against other users on the same machine. It does not defend against other processes running as the same user.

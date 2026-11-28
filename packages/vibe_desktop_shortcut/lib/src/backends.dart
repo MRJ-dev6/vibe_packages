@@ -69,8 +69,9 @@ class KdeBackend implements ShortcutBackend {
       ..createSync(recursive: true);
     File('${dir.path}/${_file(spec)}').writeAsStringSync('[Desktop Entry]\n'
         'Type=Application\n'
-        'Name=${spec.name}\n'
+        'Name=${spec.nameFor(Desktop.kde)}\n'
         'Exec=${spec.command}\n'
+        '${spec.icon == null ? '' : 'Icon=${spec.icon}\n'}'
         'Terminal=false\n'
         'NoDisplay=true\n'
         'X-KDE-GlobalAccel-CommandShortcut=true\n'
@@ -174,7 +175,7 @@ class GnomeBackend implements ShortcutBackend {
         'custom-keybindings',
         "[${have.map((e) => "'$e'").join(', ')}]"
       ],
-      ['set', _schema(spec), 'name', spec.name],
+      ['set', _schema(spec), 'name', spec.nameFor(Desktop.gnome)],
       ['set', _schema(spec), 'command', spec.command],
       ['set', _schema(spec), 'binding', key.gnome],
     ];

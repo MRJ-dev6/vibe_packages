@@ -18,7 +18,7 @@ Extracted from the VIBE music player's add-on downloader.
 
 ```yaml
 dependencies:
-  vibe_large_file_downloader: ^0.1.0
+  vibe_large_file_downloader: ^0.1.1
 ```
 
 or `dart pub add vibe_large_file_downloader`. It depends on `http`, `crypto` and `path`.
@@ -68,6 +68,7 @@ The source file is copied, never moved or changed.
 ## Details worth knowing
 
 - The size must be known and exact (`FetchSpec.bytes`). That is what makes the early check and resume safe.
+- `probe(url)` returns the status, the size and all response headers, so you can read a checksum a host publishes in a header. Set `sizeHeaders: ['x-linked-size', 'content-length']` on the `Downloader` when a host keeps the real size in another header.
 - Turn off the HEAD check with `checkHead: false` for hosts that answer HEAD wrongly.
 - Turn off the HTML guard with `rejectHtml: false` if the real file is HTML.
 - The checksum is computed after the download, in one pass over the file, not while streaming.

@@ -89,13 +89,17 @@ class FetchResult {
 /// Answer of a HEAD request (the body is never downloaded).
 class ProbeResult {
   /// Creates a probe result.
-  const ProbeResult(this.status, this.bytes);
+  const ProbeResult(this.status, this.bytes, [this.headers = const {}]);
 
   /// HTTP status.
   final int status;
 
-  /// Content length if the host said.
+  /// Size if the host said (see [Downloader.sizeHeaders]).
   final int? bytes;
+
+  /// All response headers, keys in lower case. Lets the caller read extra
+  /// facts such as a published checksum.
+  final Map<String, String> headers;
 
   /// True for a 2xx status.
   bool get ok => status >= 200 && status < 300;
@@ -109,8 +113,15 @@ class ProbeResult {
 /// default. Pass `sha1`, `sha512` or another [Hash] to change it.
 class Downloader {
   /// Creates a downloader. Pass [client] to reuse or fake the HTTP client.
-  Downloader({http.Client? client, this.algorithm = sha256})
-      : _http = client ?? http.Client();
+  Downloader({
+    http.Client? client,
+    this.algorithm = sha256,
+    this.sizeHeaders = const ['content-length'],
+  }) : _http = client ?? http.Client();
+
+  /// Response headers read for the size, first one present wins. Some hosts
+  /// put the real size in a special header (for example `x-linked-size`).
+  final List<String> sizeHeaders;
 
   /// The checksum algorithm.
   final Hash algorithm;
@@ -120,12 +131,20 @@ class Downloader {
   /// Closes the HTTP client.
   void close() => _http.close();
 
-  /// HEAD request: is the URL reachable, and how big is it?
+  /// HEAD request: is the URL reachable, how big is it, and what headers came
+  /// back?
   Future<ProbeResult> probe(String url) async {
     final r = await _http
         .send(http.Request('HEAD', Uri.parse(url))..followRedirects = true);
-    final len = r.headers['content-length'];
-    return ProbeResult(r.statusCode, len == null ? null : int.tryParse(len));
+    int? len;
+    for (final h in sizeHeaders) {
+      final v = r.headers[h.toLowerCase()];
+      if (v != null) {
+        len = int.tryParse(v);
+        break;
+      }
+    }
+    return ProbeResult(r.statusCode, len, r.headers);
   }
 
   /// Downloads [spec] to [dest].

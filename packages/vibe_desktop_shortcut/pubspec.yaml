@@ -1,6 +1,6 @@
 name: vibe_desktop_shortcut
 description: Registers a system-wide keyboard shortcut that runs a command on Linux desktops (KDE Plasma, GNOME, Hyprland), with conflict check and read-back verification.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/MRJ-dev6/vibe_packages/tree/main/packages/vibe_desktop_shortcut
 issue_tracker: https://github.com/MRJ-dev6/vibe_packages/issues
 topics:
@@ -8,6 +8,8 @@ topics:
   - shortcut
   - hotkey
   - desktop
+platforms:
+  linux:
 environment:
   sdk: ^3.4.0
 dev_dependencies:

@@ -41,6 +41,77 @@ void main() {
     });
   });
 
+  group('ShortcutSpec options (0.1.1)', () {
+    test('quoteExecutable quotes a plain path, args stay plain', () {
+      final q = ShortcutSpec(
+          id: 'a',
+          name: 'A',
+          executable: '/opt/x/app',
+          args: ['--quick'],
+          quoteExecutable: true);
+      expect(q.command, '"/opt/x/app" --quick');
+    });
+    test('nameFor uses the per-desktop label, else name', () {
+      final n = ShortcutSpec(
+          id: 'a',
+          name: 'A',
+          executable: 'x',
+          displayNames: {Desktop.gnome: 'G'});
+      expect(n.nameFor(Desktop.gnome), 'G');
+      expect(n.nameFor(Desktop.kde), 'A');
+    });
+    test('icon and labels go into the KDE launcher file; no icon, no line',
+        () async {
+      final d = Directory.systemTemp.createTempSync('sc');
+      addTearDown(() => d.deleteSync(recursive: true));
+      Future<String> write(ShortcutSpec sp) async {
+        final r = ShortcutRegistrar(
+            env: {'XDG_CURRENT_DESKTOP': 'KDE'},
+            home: d.path,
+            run: (e, a) async => const RunResult(0));
+        await r.apply(sp, KeyCombo.parse('Ctrl+Alt+K')!);
+        return File('${d.path}/.local/share/applications/${sp.id}.desktop')
+            .readAsStringSync();
+      }
+
+      final withIcon = await write(ShortcutSpec(
+          id: 'a-q',
+          name: 'Plain',
+          executable: 'x',
+          icon: 'myapp',
+          displayNames: {Desktop.kde: 'KDE label'}));
+      expect(withIcon, contains('Icon=myapp\n'));
+      expect(withIcon, contains('Name=KDE label\n'));
+      final without =
+          await write(ShortcutSpec(id: 'b-q', name: 'Plain', executable: 'x'));
+      expect(without, isNot(contains('Icon=')));
+    });
+    test('GNOME gets its own label', () async {
+      final sets = <List<String>>[];
+      final r = ShortcutRegistrar(
+          env: {'XDG_CURRENT_DESKTOP': 'GNOME'},
+          home: '/tmp',
+          run: (e, a) async {
+            sets.add(a);
+            return const RunResult(0, "''");
+          });
+      await r.apply(
+          ShortcutSpec(
+              id: 'a-q',
+              name: 'Plain',
+              executable: 'x',
+              displayNames: {Desktop.gnome: 'G label'}),
+          KeyCombo.parse('Ctrl+Alt+K')!);
+      expect(
+          sets.any((a) => a.contains('name') && a.contains('G label')), true);
+    });
+    test('unsafe characters in icon are refused (line break)', () {
+      expect(
+          () => ShortcutSpec(id: 'a', name: 'A', executable: 'x', icon: 'a\nb'),
+          throwsArgumentError);
+    });
+  });
+
   group('ShortcutSpec', () {
     test('quotes the command and rejects unsafe input', () {
       expect(spec.command, '"/opt/My App/myapp" --quick');

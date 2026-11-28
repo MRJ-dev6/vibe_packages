@@ -43,12 +43,21 @@ class ShortcutSpec {
       {required this.id,
       required this.name,
       required this.executable,
-      this.args = const []}) {
+      this.args = const [],
+      this.icon,
+      this.displayNames = const {},
+      this.quoteExecutable = false}) {
     if (!RegExp(r'^[a-z0-9][a-z0-9-]{0,63}$').hasMatch(id)) {
       throw ArgumentError.value(
           id, 'id', 'use lower-case letters, digits and -');
     }
-    for (final s in [name, executable, ...args]) {
+    for (final s in [
+      name,
+      executable,
+      ...args,
+      ...displayNames.values,
+      if (icon != null) icon!
+    ]) {
       if (s.contains('\n') || s.contains('\r') || s.contains('\u0000')) {
         throw ArgumentError('line breaks and NUL are not allowed');
       }
@@ -70,6 +79,20 @@ class ShortcutSpec {
   /// Label shown in the desktop's settings.
   final String name;
 
+  /// Labels that replace [name] on a given desktop, for apps whose KDE and
+  /// GNOME entries are worded differently.
+  final Map<Desktop, String> displayNames;
+
+  /// The label to use on [desktop]: its entry in [displayNames], else [name].
+  String nameFor(Desktop desktop) => displayNames[desktop] ?? name;
+
+  /// Icon name or path for the KDE launcher file (`Icon=` line). Left out when
+  /// null.
+  final String? icon;
+
+  /// Always put [executable] in double quotes, even when it is a plain word.
+  final bool quoteExecutable;
+
   /// Program to run.
   final String executable;
 
@@ -77,13 +100,19 @@ class ShortcutSpec {
   final List<String> args;
 
   /// The command line, quoted so a space or `$` in a path is safe.
-  String get command => [executable, ...args].map(quoteArg).join(' ');
+  String get command => [
+        quoteExecutable
+            ? quoteArg(executable, always: true)
+            : quoteArg(executable),
+        ...args.map(quoteArg),
+      ].join(' ');
 }
 
-/// Wraps [s] in double quotes unless it is a plain word. [ShortcutSpec]
+/// Wraps [s] in double quotes unless it is a plain word (or always, with
+/// [always]). [ShortcutSpec]
 /// already refuses characters that would need escaping.
-String quoteArg(String s) {
-  if (RegExp(r'^[A-Za-z0-9_@%+=:,./-]+$').hasMatch(s)) return s;
+String quoteArg(String s, {bool always = false}) {
+  if (!always && RegExp(r'^[A-Za-z0-9_@%+=:,./-]+$').hasMatch(s)) return s;
   return '"${s.replaceAllMapped(RegExp(r'[\\"$`]'), (m) => '\\${m[0]}')}"';
 }
 

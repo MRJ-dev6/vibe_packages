@@ -1,6 +1,6 @@
 name: vibe_analysis
 description: Pure-Dart audio analysis from PCM samples. Estimates tempo (BPM), musical key, energy, timbre and mood. No native code.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/MRJ-dev6/vibe_packages/tree/main/packages/vibe_analysis
 issue_tracker: https://github.com/MRJ-dev6/vibe_packages/issues
 topics:

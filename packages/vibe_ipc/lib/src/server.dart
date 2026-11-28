@@ -5,18 +5,21 @@ import 'dart:io';
 import 'messages.dart';
 import 'router.dart';
 
-/// Where to put the socket for [appName]: `$XDG_RUNTIME_DIR/<appName>/ipc.sock`,
-/// else `/tmp/<appName>-<user>/ipc.sock`. The environment variable
-/// `<APPNAME>_IPC_SOCK` (upper case, non-letters as `_`) overrides it.
-String defaultSocketPath(String appName, [Map<String, String>? env]) {
+/// Where to put the socket for [appName]: `$XDG_RUNTIME_DIR/<appName>/<fileName>`,
+/// else `/tmp/<appName>-<user>/<fileName>`. [fileName] is `ipc.sock` unless
+/// you pass another. An environment variable overrides the whole path: by
+/// default `<APPNAME>_IPC_SOCK` (upper case, non-letters as `_`), or the name
+/// you pass as [envVar].
+String defaultSocketPath(String appName,
+    [Map<String, String>? env, String fileName = 'ipc.sock', String? envVar]) {
   final e = env ?? Platform.environment;
-  final key =
+  final key = envVar ??
       '${appName.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '_')}_IPC_SOCK';
   final o = e[key];
   if (o != null && o.isNotEmpty) return o;
   final run = e['XDG_RUNTIME_DIR'];
-  if (run != null && run.isNotEmpty) return '$run/$appName/ipc.sock';
-  return '/tmp/$appName-${e['USER'] ?? 'user'}/ipc.sock';
+  if (run != null && run.isNotEmpty) return '$run/$appName/$fileName';
+  return '/tmp/$appName-${e['USER'] ?? 'user'}/$fileName';
 }
 
 /// Handles one validated request and returns the answer.

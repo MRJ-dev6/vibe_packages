@@ -18,6 +18,8 @@ export 'src/analyzer.dart'
         analyzeTrack,
         analyzeTrackInIsolate,
         analyzeTempoKeyEnergy,
+        featuresOnly,
+        featuresOnlyInIsolate,
         pcm16ToFloat,
         resampleForAnalysis,
         toMono;

@@ -1,3 +1,7 @@
+## 0.1.1
+
+- `featuresOnly` and `featuresOnlyInIsolate`: timbre, rhythm and mood features for a track whose tempo, key and energy are already stored. The stored values are kept as they are.
+
 ## 0.1.0
 
 - First release. Extracted from the VIBE music player.

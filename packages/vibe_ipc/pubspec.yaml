@@ -1,6 +1,6 @@
 name: vibe_ipc
 description: Single-instance local IPC for Dart desktop apps. Unix socket, schema-validated requests, retry-safe ids, ready ack and start-if-closed.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/MRJ-dev6/vibe_packages/tree/main/packages/vibe_ipc
 issue_tracker: https://github.com/MRJ-dev6/vibe_packages/issues
 topics:
